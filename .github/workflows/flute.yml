@@ -1,0 +1,36 @@
+name: Flute calculator
+
+on:
+  workflow_dispatch:
+    inputs:
+      length:
+        description: 'Length(s) in cm, space separated (e.g. 53 46.3)'
+        required: true
+        default: '46.3'
+      diameter:
+        description: 'Diameter in cm'
+        required: true
+        default: '1.6'
+      scale:
+        description: 'Base ratios on'
+        type: choice
+        options: [all, mi, sol]
+        default: all
+
+jobs:
+  calculate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyyaml numpy
+      - name: Run
+        env:
+          LENGTH: ${{ inputs.length }}
+          DIAMETER: ${{ inputs.diameter }}
+          SCALE: ${{ inputs.scale }}
+        run: |
+          python flute.py --length $LENGTH --diameter "$DIAMETER" --scale "$SCALE" | tee out.txt
+          { echo '```'; cat out.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

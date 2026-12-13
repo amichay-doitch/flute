@@ -1,3 +1,5 @@
+import argparse
+import os
 import sys
 import yaml
 import numpy as np
@@ -11,7 +13,7 @@ class Flute:
         :param name: scale
         :param kind: new / old
         """
-        self.config = yaml.safe_load(open('./{0}.yml'.format(name)))
+        self.config = yaml.safe_load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '{0}.yml'.format(name))))
         self.kind = kind
         self.back_ratios = []
         self.front_ratios = []
@@ -79,11 +81,16 @@ def set_me_a_flute(length, diameter, scale=None):
 
 
 def main():
-    length =  35.5
-    diameter = 1.8
-    set_me_a_flute(length, diameter)
-    set_me_a_flute(length, diameter, scale='mi')
-    set_me_a_flute(length, diameter, scale='sol')
+    parser = argparse.ArgumentParser(description='Compute hole layout for a flute.')
+    parser.add_argument('--length', type=float, nargs='+', default=[46.3],
+                        help='flute length(s) in cm, e.g. --length 53 46.3')
+    parser.add_argument('--diameter', type=float, default=1.6, help='flute diameter in cm')
+    parser.add_argument('--scale', choices=['all'] + scales, default='all',
+                        help='base the ratios on all flutes, or on one scale only')
+    args = parser.parse_args()
+    scale = None if args.scale == 'all' else args.scale
+    for length in args.length:
+        set_me_a_flute(length, args.diameter, scale=scale)
 
 
 if __name__ == '__main__':
